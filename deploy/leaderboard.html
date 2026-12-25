@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard · Coderspace</title>
+<meta name="description" content="Monthly and all-time coding club rankings: points, stars, streaks and ranks.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="app-nav"><div class="container" id="nav-root"></div></header>
+
+<main class="page">
+  <div class="container">
+    <section class="board-hero">
+      <div>
+        <span class="eyebrow" id="board-eyebrow">Coderspace · Coding Club</span>
+        <h1>Leaderboard</h1>
+        <p>Points come from session stars, reviewed codesheet answers and badge bonuses. Ranks need both a score and an average star rating.</p>
+      </div>
+      <div class="hero-stats" id="hero-stats">
+        <div class="hero-stat"><b>—</b><span>Students</span></div>
+        <div class="hero-stat"><b>—</b><span>Points this month</span></div>
+        <div class="hero-stat"><b>—</b><span>Longest streak</span></div>
+      </div>
+    </section>
+
+    <div class="board-toolbar">
+      <div class="segmented" id="scope-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-scope="month">This month</button>
+        <button role="tab" aria-selected="false" data-scope="all">All-time</button>
+      </div>
+      <select class="select select-sm" id="month-select" aria-label="Choose a month" style="width:auto"></select>
+      <select class="select select-sm" id="rank-filter" aria-label="Filter by rank" style="width:auto">
+        <option value="all">All ranks</option>
+        <option value="Elite">Elite Coder</option>
+        <option value="S">S Coder</option>
+        <option value="A">A Coder</option>
+        <option value="B">B Coder</option>
+        <option value="C">C Coder</option>
+      </select>
+      <div class="input-icon search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input input-sm" id="board-search" type="search" placeholder="Search a student" aria-label="Search students">
+      </div>
+      <span class="muted" id="board-count" style="font-size:12px"></span>
+      <button class="btn btn-sm btn-outline" id="export-csv" style="margin-left:auto">Export CSV</button>
+    </div>
+
+    <div class="you-strip" id="you-strip" hidden></div>
+
+    <div class="podium" id="podium"></div>
+
+    <section class="card">
+      <div class="board-head">
+        <span>#</span><span>Student</span><span>Rank</span><span>Stars</span><span>Points</span><span>Streak</span>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+  </div>
+</main>
+
+<div id="tab-root"></div>
+<div class="toast-host"></div>
+
+<script src="js/config.js"></script>
+<script src="js/dates.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/pages/leaderboard.js"></script>
+</body>
+</html>
