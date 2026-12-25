@@ -394,6 +394,30 @@
         }).select().single());
       },
 
+      createStudentQuery: async function (message, isAnonymous) {
+        var me = await current();
+        return unwrap(await sb.from('student_queries').insert({
+          student_id: me.profile.id, message: message, is_anonymous: !!isAnonymous
+        }).select('id,tracking_id,message,is_anonymous,status,created_at,updated_at').single());
+      },
+
+      listMyQueries: async function () {
+        var me = await current();
+        return unwrap(await sb.from('student_queries')
+          .select('id,tracking_id,message,is_anonymous,status,created_at,updated_at')
+          .eq('student_id', me.profile.id).order('created_at', { ascending: false }));
+      },
+
+      listAdminQueries: async function () {
+        return unwrap(await sb.rpc('fn_admin_student_queries'));
+      },
+
+      updateStudentQueryStatus: async function (id, status) {
+        return unwrap(await sb.rpc('fn_update_student_query_status', {
+          p_query: id, p_status: status
+        }));
+      },
+
       listPending: async function () {
         var rows = unwrap(await sb.from('submissions')
           .select('*,profiles(full_name,roll_no),questions(title,difficulty,topic,codesheets(publish_date))')
@@ -497,7 +521,8 @@
     'listStudents', 'getLeaderboard', 'getStudentBundle', 'getCalendar', 'listSessions',
     'createSession', 'updateSession', 'deleteSession', 'markAttendance', 'rateParticipant',
     'getSessionBoard',
-    'listCodesheets', 'getSheet', 'createCodesheet', 'submitAnswer', 'listPending',
+    'listCodesheets', 'getSheet', 'createCodesheet', 'submitAnswer', 'createStudentQuery',
+    'listMyQueries', 'listAdminQueries', 'updateStudentQueryStatus', 'listPending',
     'reviewSubmission', 'correctScore', 'closeMonth', 'listMonths', 'listAudit', 'adminStats',
     'inviteStudent'];
 

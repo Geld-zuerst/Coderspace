@@ -47,6 +47,9 @@
       <button role="tab" aria-selected="false" data-panel="reviews">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
         Review queue <span class="count" id="review-count" hidden>0</span></button>
+      <button role="tab" aria-selected="false" data-panel="queries">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/><path d="M9 11h6"/></svg>
+        Queries</button>
       <button role="tab" aria-selected="false" data-panel="sessions">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
         Sessions &amp; stars</button>
@@ -91,6 +94,17 @@
         </div>
       </div>
       <div id="review-list"><div class="skeleton" style="height:180px"></div></div>
+    </section>
+
+    <section class="admin-panel" data-panel="queries" id="panel-queries">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Student support</span>
+          <h2>Student queries</h2>
+        </div>
+        <span class="muted" id="query-count" style="font-size:12px"></span>
+      </div>
+      <div id="admin-query-list"><div class="skeleton" style="height:180px"></div></div>
     </section>
 
     <section class="admin-panel" data-panel="sessions" id="panel-sessions">

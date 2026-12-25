@@ -60,6 +60,19 @@ or against your own Supabase project. Open the site, keep the browser console cl
 10. Daily cap: keep approving the same student's answers on the same day until they have 30. The next
     approval is refused with "Daily cap reached".
 
+## Query tracking
+
+1. As a student, open **Query** (next to Codesheet), submit a club or campus question, and save the
+   generated `QRY-...` tracking ID. The query appears in **Track a query** with status **Open**.
+2. Submit another query with **Ask anonymously** checked. In Admin → **Queries**, its author should
+   appear only as **Anonymous**, with no email or user ID exposed.
+3. As admin, change the query status to **In progress**, then **Resolved**. The student's query list
+   reflects each status after refresh; students see only their own queries, while admins use the
+   admin-only query view to manage all requests.
+4. As another student, confirm the first student's queries are not returned. In Supabase, run the
+   `07_queries.sql` migration on an existing project; new projects include the same schema and
+   policies in `01_schema.sql`.
+
 ---
 
 ## Phase 3 — streaks, calendar, badges, ranks, month close

@@ -176,6 +176,7 @@
       profiles: [], sessions: [], session_participants: [], session_ratings: [],
       codesheets: [], questions: [], submissions: [], streaks: [], badges: BADGE_DEFS.slice(),
       student_badges: [], monthly_rank_history: [], score_adjustments: [], audit_logs: [],
+      student_queries: [],
       rank_history: [],
       meta: { today: today, generated_at: new Date().toISOString(), history_days: HISTORY }
     };

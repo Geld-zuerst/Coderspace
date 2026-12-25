@@ -296,6 +296,7 @@
     { key: 'leaderboard', label: 'Leaderboard', href: 'leaderboard.html', icon: 'trophy' },
     { key: 'sessions', label: 'Sessions', href: 'sessions.html', icon: 'calendar' },
     { key: 'codesheet', label: 'Codesheet', href: 'codesheet.html', icon: 'code' },
+    { key: 'query', label: 'Query', href: 'query.html', icon: 'mail' },
     { key: 'profile', label: 'Profile', href: 'profile.html', icon: 'user' },
     { key: 'admin', label: 'Admin', href: 'admin.html', icon: 'shield', adminOnly: true }
   ];
@@ -337,6 +338,40 @@
         return '<a href="' + i.href + '"' + (i.key === active ? ' aria-current="page"' : '') + '>' +
           ui.icon(i.icon) + '<span>' + i.label + '</span></a>';
       }).join('');
+    }
+
+    var footer = document.getElementById('site-footer');
+    if (!footer) {
+      footer = document.createElement('footer');
+      footer.id = 'site-footer';
+      footer.className = 'site-footer';
+      footer.innerHTML =
+        '<div class="container">' +
+          '<div class="site-footer-main">' +
+            '<div class="site-footer-brand">' +
+              '<a class="brand" href="leaderboard.html"><img class="brand-mark" src="assets/logo.svg" alt="">' +
+                '<span>Coding Club</span></a>' +
+              '<p>QUAD AI</p>' +
+            '</div>' +
+            '<nav class="site-footer-group" aria-label="Explore">' +
+              '<h2>Explore</h2>' +
+              '<a href="leaderboard.html">Leaderboard</a>' +
+              '<a href="profile.html">Profile</a>' +
+            '</nav>' +
+            '<div class="site-footer-group">' +
+              '<h2>Contact</h2>' +
+              '<a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>' +
+              '<a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>' +
+              '<a href="mailto:info@iitg.ac.in">Email</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="site-footer-bottom">' +
+            '<span>&copy; ' + new Date().getFullYear() + ' Coding Club · QUAD AI</span>' +
+            '<a href="mailto:info@iitg.ac.in">Contact us</a>' +
+          '</div>' +
+        '</div>';
+      if (tabbar && tabbar.parentNode) tabbar.parentNode.insertBefore(footer, tabbar);
+      else document.body.appendChild(footer);
     }
   };
 

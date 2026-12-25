@@ -317,6 +317,16 @@
           break;
         }
         case 'submit': store.submissions.push(op.row); break;
+        case 'createStudentQuery': store.student_queries.push(op.row); break;
+        case 'studentQueryStatus': {
+          var query = store.student_queries.filter(function (q) { return q.id === op.id; })[0];
+          if (query) {
+            query.status = op.status;
+            query.updated_at = op.updated_at;
+            query.updated_by = op.updated_by;
+          }
+          break;
+        }
         case 'correct': store.score_adjustments.push(op.row); break;
         case 'closeMonth': {
           op.rows.forEach(function (r) {
@@ -655,6 +665,72 @@
         };
         run({ t: 'submit', row: row });
         return Promise.resolve(row);
+      },
+
+      createStudentQuery: function (message, isAnonymous) {
+        var clean = String(message || '').trim();
+        if (clean.length < 5 || clean.length > 4000) {
+          return Promise.reject(new Error('Your query must be between 5 and 4,000 characters.'));
+        }
+        var me = currentProfile();
+        var row = {
+          id: uid(), tracking_id: 'QRY-' + uid().replace(/-/g, '').slice(0, 16).toUpperCase(),
+          student_id: me.id, message: clean, is_anonymous: !!isAnonymous, status: 'open',
+          created_at: new Date().toISOString(), updated_at: new Date().toISOString(), updated_by: null
+        };
+        run({ t: 'createStudentQuery', row: row });
+        return Promise.resolve({
+          id: row.id, tracking_id: row.tracking_id, message: row.message,
+          is_anonymous: row.is_anonymous, status: row.status,
+          created_at: row.created_at, updated_at: row.updated_at
+        });
+      },
+
+      listMyQueries: function () {
+        var me = currentProfile();
+        return Promise.resolve(store.student_queries.filter(function (q) {
+          return q.student_id === me.id;
+        }).slice().sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; })
+          .map(function (q) {
+            return {
+              id: q.id, tracking_id: q.tracking_id, message: q.message,
+              is_anonymous: q.is_anonymous, status: q.status,
+              created_at: q.created_at, updated_at: q.updated_at
+            };
+          }));
+      },
+
+      listAdminQueries: function () {
+        if (currentProfile().role !== 'admin') return Promise.reject(new Error('Only admins can view all queries.'));
+        var idx = index(store);
+        return Promise.resolve(store.student_queries.slice().sort(function (a, b) {
+          return a.created_at < b.created_at ? 1 : -1;
+        }).map(function (q) {
+          var author = idx.profile[q.student_id] || {};
+          return {
+            query_id: q.id, tracking_id: q.tracking_id, message: q.message,
+            is_anonymous: q.is_anonymous, status: q.status,
+            created_at: q.created_at, updated_at: q.updated_at,
+            student_name: q.is_anonymous ? 'Anonymous' : author.full_name,
+            student_email: q.is_anonymous ? null : author.email
+          };
+        }));
+      },
+
+      updateStudentQueryStatus: function (id, status) {
+        if (currentProfile().role !== 'admin') return Promise.reject(new Error('Only admins can update query status.'));
+        if (['open', 'in_progress', 'resolved'].indexOf(status) === -1) {
+          return Promise.reject(new Error('Invalid query status.'));
+        }
+        var row = store.student_queries.filter(function (q) { return q.id === id; })[0];
+        if (!row) return Promise.reject(new Error('Query not found.'));
+        if (row.status === status) return Promise.resolve(status);
+        var previousStatus = row.status;
+        var updatedAt = new Date().toISOString();
+        run({ t: 'studentQueryStatus', id: id, status: status, updated_at: updatedAt, updated_by: currentProfile().id });
+        log('update_student_query_status', 'student_queries', row.tracking_id,
+          { status: previousStatus }, { status: status });
+        return Promise.resolve(status);
       },
 
       listPending: function () {

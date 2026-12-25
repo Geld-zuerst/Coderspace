@@ -6,7 +6,7 @@
   var CS = window.CS;
   var ui = CS.ui;
   var loaded = {};
-  var state = { pending: [], filter: 'all', sessions: [], students: [], months: null };
+  var state = { pending: [], filter: 'all', sessions: [], students: [], months: null, queries: [] };
 
   ui.boot({ active: 'admin', admin: true }).then(function () {
     return refreshStats();
@@ -40,6 +40,7 @@
     loaded[name] = true;
     if (name === 'overview') { loadOverviewReviews(); loadOverviewAudit(); loadOverviewTop(); }
     if (name === 'reviews') loadReviews();
+    if (name === 'queries') loadAdminQueries();
     if (name === 'sessions') loadSessions();
     if (name === 'students') loadStudents();
     if (name === 'months') loadMonths();
@@ -223,6 +224,75 @@
     this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
     renderReviews();
   });
+
+  /* ---------------------------------------------------------------- queries */
+  function loadAdminQueries() {
+    var host = document.getElementById('admin-query-list');
+    host.innerHTML = '<div class="skeleton" style="height:160px"></div>';
+    CS.api.listAdminQueries().then(function (rows) {
+      state.queries = rows || [];
+      renderAdminQueries();
+    }).catch(function (err) {
+      host.innerHTML = ui.empty('Could not load queries', err.message, 'alert');
+    });
+  }
+
+  function renderAdminQueries() {
+    var host = document.getElementById('admin-query-list');
+    var openCount = state.queries.filter(function (q) { return q.status !== 'resolved'; }).length;
+    document.getElementById('query-count').textContent =
+      state.queries.length + ' total · ' + openCount + ' open or in progress';
+    if (!state.queries.length) {
+      host.innerHTML = ui.empty('No student queries yet', 'New student questions will appear here.', 'check');
+      return;
+    }
+
+    host.innerHTML = state.queries.map(function (query) {
+      var name = query.is_anonymous ? 'Anonymous' : (query.student_name || 'Student');
+      var status = query.status.replace('_', '-');
+      return '<article class="review-card query-admin-card">' +
+        '<div class="query-card-head">' +
+          '<div><span class="query-id">' + ui.esc(query.tracking_id) + '</span>' +
+            '<div class="muted query-author">' + ui.esc(name) +
+              (query.is_anonymous ? '' : (query.student_email ? ' · ' + ui.esc(query.student_email) : '')) +
+            '</div></div>' +
+          '<span class="query-status query-status-' + ui.esc(status) + '">' + ui.esc(queryStatusLabel(query.status)) + '</span>' +
+        '</div>' +
+        '<p class="query-message">' + ui.esc(query.message) + '</p>' +
+        '<div class="query-admin-foot">' +
+          '<span class="muted">Submitted ' + ui.fmt.relative(query.created_at) + '</span>' +
+          '<label class="sr-only" for="query-status-' + ui.esc(query.query_id) + '">Update status for ' + ui.esc(query.tracking_id) + '</label>' +
+          '<select class="select select-sm" id="query-status-' + ui.esc(query.query_id) + '" data-query-status="' + ui.esc(query.query_id) + '">' +
+            ['open', 'in_progress', 'resolved'].map(function (value) {
+              return '<option value="' + value + '"' + (query.status === value ? ' selected' : '') + '>' +
+                ui.esc(queryStatusLabel(value)) + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  document.getElementById('admin-query-list').addEventListener('change', function (e) {
+    var select = e.target.closest('[data-query-status]');
+    if (!select) return;
+    var id = select.getAttribute('data-query-status');
+    var status = select.value;
+    var previous = state.queries.filter(function (query) { return query.query_id === id; })[0];
+    select.disabled = true;
+    CS.api.updateStudentQueryStatus(id, status).then(function () {
+      ui.toast('Query status updated.', { type: 'success' });
+      loadAdminQueries();
+    }).catch(function (err) {
+      ui.toast(err.message, { type: 'error', title: 'Status was not updated' });
+      if (previous) select.value = previous.status;
+      select.disabled = false;
+    });
+  });
+
+  function queryStatusLabel(status) {
+    return status === 'in_progress' ? 'In progress' : status.charAt(0).toUpperCase() + status.slice(1);
+  }
 
   /* --------------------------------------------------------------- sessions */
   function loadSessions() {

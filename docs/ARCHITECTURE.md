@@ -13,7 +13,7 @@ Step 1 of your workflow: the complete database schema, the table relationships, 
 ```
 coding-club/
 ├── supabase/
-│   ├── 01_schema.sql      13 tables, 2 views, 9 functions, RLS on everything
+│   ├── 01_schema.sql      14 tables, 2 views, query tracking and RLS
 │   ├── 02_seed_admin.sql  makes your account the first admin
 │   └── 03_smoke_test.sql  proves the scoring, the cap and the streak engine
 └── docs/
@@ -39,6 +39,7 @@ session_participants  submissions   streaks     student_badges   monthly_rank_hi
 sessions ──1:N──> session_ratings   questions ──N:1──> codesheets     badges
                                           ▲
                           score_adjustments ── audit_logs (written by functions)
+profiles ──1:N──> student_queries (owner-only reads, admin-managed status)
 ```
 
 | # | Table | One row is | Links to | Why it exists |
@@ -57,12 +58,14 @@ sessions ──1:N──> session_ratings   questions ──N:1──> codesheet
 | 11b | `rank_history` | one rank change | `profiles` | every move between tiers, with the reason and the date |
 | 12 | `score_adjustments` | one manual correction | `profiles`, admin | previous score, new score, reason, admin, date |
 | 13 | `audit_logs` | one administrative action | `profiles` (actor) | before/after JSON for every change |
+| 14 | `student_queries` | one club or campus query | `profiles` (owner) | private tracking ID, anonymity choice and admin-managed status |
 
 Three relationships do real work:
 
 - **`session_ratings` has a composite foreign key to `session_participants`.** A rating literally cannot exist for a student who was not marked present in that session. The "only rate participants" rule is enforced by the database, not by a disabled button.
 - **`submissions` is unique on `(question_id, student_id)`.** A second submission for the same question is rejected by Postgres, so nobody can farm points by resubmitting.
 - **`streaks` is a real table, not a view.** It is recalculated by `fn_refresh_streak()` whenever a submission is approved, so the leaderboard reads one row per student instead of walking history on every page load.
+- **Queries are private by default.** Students can read only their own rows. Admins use a function that masks names and emails for anonymous queries; status changes are admin-only and logged.
 
 ---
 
@@ -159,6 +162,9 @@ Ranks are live. `fn_refresh_rank()` recomputes a student's rank from `v_student_
 |---|---|
 | Students read the leaderboard, sessions, sheets, badges, streaks | `select` policies for `authenticated` |
 | Students see only their own submissions | `using (student_id = auth.uid() or is_admin())` |
+| Students see only their own queries | `student_queries` select policy checks `student_id = auth.uid()` |
+| Anonymous query authors stay masked in the admin view | `fn_admin_student_queries()` returns `Anonymous` and a null email without returning the owner ID |
+| Only admins can change query status | `fn_update_student_query_status()` validates the status and writes an audit log |
 | Students cannot approve anything | no update policy grants them a status change; insert forces `pending`, update check forces `points = 0` |
 | Students cannot set stars, scores or ranks | those tables have no student write policy at all; `profiles` has a trigger that blocks role and rank changes |
 | Only admins create sessions, sheets, questions | `is_admin()` on every write policy |
@@ -181,7 +187,8 @@ coding-club/
 │   ├── profile.html               rank, progress, calendar, badges, history
 │   ├── sessions.html              upcoming / past, online / offline
 │   ├── codesheet.html             today's questions, submit, past sheets
-│   ├── admin.html                 dashboard with 9 sections
+│   ├── query.html                 submit queries, choose anonymity, track status
+│   ├── admin.html                 admin dashboard and query management
 │   ├── css/
 │   │   ├── tokens.css             colours, spacing, radii, shadows (dark + light)
 │   │   ├── base.css               reset, typography, layout, nav
@@ -200,6 +207,7 @@ coding-club/
 │   │       ├── profile.js
 │   │       ├── sessions.js
 │   │       ├── codesheet.js
+│   │       ├── query.js
 │   │       └── admin.js
 │   └── assets/
 │       ├── logo.svg
@@ -212,7 +220,10 @@ coding-club/
 │   ├── 01_schema.sql
 │   ├── 02_seed_admin.sql
 │   ├── 03_smoke_test.sql
-│   └── 04_demo_data.sql           seed data for the walkthrough (phase 4)
+│   ├── 04_demo_data.sql           seed data for the walkthrough (phase 4)
+│   ├── 05_production.sql
+│   ├── 06_verify.sql
+│   └── 07_queries.sql             query tracking migration for existing projects
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── PHASES.md                  how to run and test each phase
@@ -228,7 +239,7 @@ Two habits that keep it maintainable: **`api.js` is the only file that talks to 
 ## 10. Setup
 
 1. Create a Supabase project (Mumbai or Singapore region).
-2. SQL Editor → paste `01_schema.sql` → Run. Expect "Success. No rows returned".
+2. SQL Editor → paste `01_schema.sql` → Run. Expect "Success. No rows returned". It includes query tracking for new projects; existing projects should run `07_queries.sql`.
 3. Authentication → Users → Add user with your college email.
 4. Paste `02_seed_admin.sql`, with your address → Run. You are now the admin.
 5. Paste `03_smoke_test.sql` → Run. Expected: Aarav 53 points, Bhavya 21, both rank C, one-day streak.

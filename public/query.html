@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query · Coderspace</title>
+<meta name="description" content="Ask a question about the Coding Club or campus and track its status.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="app-nav"><div class="container" id="nav-root"></div></header>
+
+<main class="page">
+  <div class="container stack-lg">
+    <section class="board-hero">
+      <div>
+        <span class="eyebrow">Student support</span>
+        <h1>Query</h1>
+        <p>Ask us anything about the Coding Club or campus, then track your query with its ID.</p>
+      </div>
+    </section>
+
+    <div class="query-layout">
+      <section class="card query-form-card" aria-labelledby="query-form-title">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">Need help?</span>
+            <h2 id="query-form-title">Send a query</h2>
+          </div>
+        </div>
+        <form class="card-body query-form" id="query-form">
+          <div class="field">
+            <label for="query-message">Your query</label>
+            <textarea class="textarea" id="query-message" name="message" rows="7" minlength="5" maxlength="4000" required placeholder="Share your question about the club or campus..."></textarea>
+            <span class="hint">5–4,000 characters</span>
+          </div>
+          <label class="check query-anonymous">
+            <input id="query-anonymous" type="checkbox">
+            <span><b>Ask anonymously</b><span class="hint">Admins will see your name as Anonymous. Your account stays linked privately so you can track this query.</span></span>
+          </label>
+          <p class="query-feedback" id="query-feedback" role="status" aria-live="polite" hidden></p>
+          <button class="btn btn-primary" type="submit" id="query-submit">Submit query</button>
+        </form>
+      </section>
+
+      <section class="query-tracker" aria-labelledby="my-queries-title">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Your requests</span>
+            <h2 id="my-queries-title">Track a query</h2>
+          </div>
+          <label class="sr-only" for="query-filter">Filter by query ID</label>
+          <input class="input input-sm query-filter" id="query-filter" type="search" placeholder="Filter by ID" autocomplete="off">
+        </div>
+        <div id="query-list">
+          <div class="skeleton" style="height:140px"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="tab-root"></div>
+<div class="toast-host"></div>
+
+<script src="js/config.js"></script>
+<script src="js/dates.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/demo-data.js"></script>
+<script src="js/demo-backend.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/pages/query.js"></script>
+</body>
+</html>

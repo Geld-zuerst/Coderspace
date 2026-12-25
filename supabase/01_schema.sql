@@ -1,7 +1,7 @@
 -- ============================================================================
 --  CODING CLUB LEADERBOARD — complete database schema (Supabase / Postgres 15+)
 --  Run once in Supabase → SQL Editor → New query → paste → Run.
---  13 tables, 2 views, 9 functions, RLS on every table.
+--  14 tables, 2 views, query tracking and RLS on every table.
 --  Every score, streak and rank is calculated in the database.
 -- ============================================================================
 
@@ -356,6 +356,28 @@ create index if not exists audit_logs_created_idx on public.audit_logs (created_
 create index if not exists audit_logs_entity_idx  on public.audit_logs (entity, entity_id);
 
 -- ===========================================================================
+--  TABLE 14 — student_queries
+--  Student questions with private ownership and admin-managed status.
+-- ===========================================================================
+create table if not exists public.student_queries (
+  id            uuid primary key default gen_random_uuid(),
+  tracking_id   text not null unique default ('QRY-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16))),
+  student_id    uuid not null references public.profiles (id) on delete cascade,
+  message       text not null check (length(trim(message)) between 5 and 4000),
+  is_anonymous  boolean not null default false,
+  status        text not null default 'open' check (status in ('open', 'in_progress', 'resolved')),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  updated_by    uuid references public.profiles (id)
+);
+
+create index if not exists student_queries_owner_idx on public.student_queries (student_id, created_at desc);
+
+drop trigger if exists student_queries_touch on public.student_queries;
+create trigger student_queries_touch before update on public.student_queries
+  for each row execute function public.tg_touch_updated_at();
+
+-- ===========================================================================
 --  FUNCTIONS
 -- ===========================================================================
 
@@ -363,6 +385,60 @@ create index if not exists audit_logs_entity_idx  on public.audit_logs (entity, 
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin');
+$$;
+
+-- Admins receive anonymous-safe data only through this function, never the
+-- underlying student_id for an anonymous query.
+create or replace function public.fn_admin_student_queries()
+returns table (
+  query_id uuid,
+  tracking_id text,
+  message text,
+  is_anonymous boolean,
+  status text,
+  created_at timestamptz,
+  updated_at timestamptz,
+  student_name text,
+  student_email text
+) language sql stable security definer set search_path = public, pg_temp as $$
+  select q.id, q.tracking_id, q.message, q.is_anonymous, q.status, q.created_at, q.updated_at,
+         case when q.is_anonymous then 'Anonymous' else p.full_name end,
+         case when q.is_anonymous then null else p.email end
+  from public.student_queries q
+  left join public.profiles p on p.id = q.student_id
+  where public.is_admin()
+  order by q.created_at desc;
+$$;
+
+create or replace function public.fn_update_student_query_status(p_query uuid, p_status text)
+returns text language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_query public.student_queries;
+  v_before jsonb;
+begin
+  if not public.is_admin() then
+    raise exception 'Only an admin can update query status';
+  end if;
+  if p_status is null or p_status not in ('open', 'in_progress', 'resolved') then
+    raise exception 'Invalid query status';
+  end if;
+
+  select * into v_query from public.student_queries where id = p_query for update;
+  if not found then raise exception 'Query not found'; end if;
+  if v_query.status = p_status then return v_query.status; end if;
+
+  v_before := jsonb_build_object('status', v_query.status);
+  update public.student_queries
+     set status = p_status, updated_by = auth.uid()
+   where id = p_query;
+
+  insert into public.audit_logs (actor_id, actor_name, action, entity, entity_id, before, after)
+  values (auth.uid(), (select full_name from public.profiles where id = auth.uid()),
+          'update_student_query_status', 'student_queries', v_query.tracking_id,
+          v_before, jsonb_build_object('status', p_status));
+
+  return p_status;
+end;
 $$;
 
 -- rank rule: BOTH the score and the average star requirement must be met.
@@ -767,6 +843,7 @@ alter table public.monthly_rank_history  enable row level security;
 alter table public.rank_history          enable row level security;
 alter table public.score_adjustments     enable row level security;
 alter table public.audit_logs            enable row level security;
+alter table public.student_queries      enable row level security;
 
 -- profiles
 drop policy if exists profiles_read on public.profiles;
@@ -849,6 +926,15 @@ drop policy if exists audit_admin_read on public.audit_logs;
 create policy audit_admin_read on public.audit_logs for select to authenticated
   using (public.is_admin());
 
+-- Query owners can read their own requests and create new open requests.
+-- Admin access is mediated by the masked RPCs above.
+drop policy if exists student_queries_read_own on public.student_queries;
+create policy student_queries_read_own on public.student_queries for select to authenticated
+  using (student_id = auth.uid());
+drop policy if exists student_queries_insert_own on public.student_queries;
+create policy student_queries_insert_own on public.student_queries for insert to authenticated
+  with check (student_id = auth.uid() and status = 'open' and updated_by is null);
+
 -- ===========================================================================
 --  GRANTS
 -- ===========================================================================
@@ -866,6 +952,12 @@ grant execute on function public.fn_review_submission(uuid, public.submission_st
 grant execute on function public.fn_correct_score(uuid, integer, text) to authenticated;
 grant execute on function public.fn_close_month(date)    to authenticated;
 grant execute on function public.fn_refresh_rank(uuid, text) to authenticated;
+grant select on public.student_queries to authenticated;
+grant insert (student_id, message, is_anonymous) on public.student_queries to authenticated;
+revoke all on function public.fn_admin_student_queries() from public, anon;
+revoke all on function public.fn_update_student_query_status(uuid, text) from public, anon;
+grant execute on function public.fn_admin_student_queries() to authenticated;
+grant execute on function public.fn_update_student_query_status(uuid, text) to authenticated;
 
 -- ============================================================================
 --  Done. Next: 02_seed_admin.sql to make yourself an admin, then 03_smoke_test.sql
