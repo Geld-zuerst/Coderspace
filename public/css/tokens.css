@@ -1,0 +1,212 @@
+/* ==========================================================================
+   Design tokens — Coderspace
+   Dark is the default. Light is opt-in through [data-theme="light"].
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0A0A0B;
+  --bg-glow: rgba(208, 218, 234, 0.09);
+  --bg-grid: rgba(255, 255, 255, 0.022);
+  --surface: #141416;
+  --surface-raised: #1C1C20;
+  --surface-hover: #202025;
+  --surface-inset: #0F0F11;
+  --border: #26262B;
+  --border-strong: #35353C;
+
+  /* text */
+  --text: #F5F5F7;
+  --text-dim: #C9C9D1;
+  --muted: #9A9AA2;
+  --muted-2: #6E6E77;
+
+  /* accent: brushed steel. bright silver on the dark canvas, so labels on it go near-black */
+  --accent: #D5DBE5;
+  --accent-hover: #E9EDF4;
+  --accent-press: #B7BFCC;
+  --accent-soft: rgba(213, 219, 229, 0.12);
+  --accent-soft-2: rgba(213, 219, 229, 0.20);
+  --on-accent: #0C0E12;
+  /* the sheen: a two-stop metal gradient for primary buttons and the brand mark */
+  --accent-grad: linear-gradient(180deg, #F2F5FA 0%, #D2D9E4 48%, #AFB8C6 100%);
+  --accent-grad-hover: linear-gradient(180deg, #FFFFFF 0%, #E3E9F2 48%, #C0C8D4 100%);
+  --accent-grad-press: linear-gradient(180deg, #C6CEDB 0%, #AAB4C2 100%);
+  --accent-sheen: rgba(255, 255, 255, 0.55);
+
+  /* semantic */
+  --success: #22C55E;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --warning: #8FA7C4;
+  --warning-soft: rgba(143, 167, 196, 0.14);
+  --info: #3B82F6;
+  --info-soft: rgba(59, 130, 246, 0.14);
+
+  /* ranks */
+  --rank-c: #9CA3AF;
+  --rank-b: #3B82F6;
+  --rank-a: #A855F7;
+  --rank-s: #E6ECF6;
+  --rank-elite: #FFD700;
+
+  /* badges */
+  --badge-bronze: #9E8873;
+  --badge-silver: #C0C0C0;
+  --badge-gold: #FFD700;
+  --badge-diamond: #4FC3F7;
+
+  /* heatmap */
+  --heat-0: #242429;
+  --heat-1: #3B4048;
+  --heat-2: #5F6672;
+  --heat-3: #949CAA;
+  --heat-4: #D5DBE5;
+
+  /* elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 24px -14px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-lg: 0 28px 60px -28px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-accent: 0 10px 30px -14px rgba(198, 208, 226, 0.30);
+
+  /* geometry */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* rhythm */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 22px;
+  --sp-6: 28px;
+  --sp-7: 40px;
+  --sp-8: 56px;
+
+  /* type */
+  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12.5px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 21px;
+  --text-2xl: 26px;
+  --text-3xl: 34px;
+  --text-4xl: 44px;
+
+  /* motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t-fast: 140ms;
+  --t: 180ms;
+  --t-slow: 320ms;
+
+  /* layout */
+  --nav-h: 64px;
+  --container: 1180px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #FFFFFF;
+  --bg-glow: rgba(69, 78, 91, 0.07);
+  --bg-grid: rgba(0, 0, 0, 0.02);
+  --surface: #F7F7F8;
+  --surface-raised: #FFFFFF;
+  --surface-hover: #F1F1F3;
+  --surface-inset: #F2F2F4;
+  --border: #E6E6E9;
+  --border-strong: #D3D3D9;
+
+  --text: #17171A;
+  --text-dim: #3B3B42;
+  --muted: #6B6B73;
+  --muted-2: #8A8A92;
+
+  --accent: #454E5B;
+  --accent-hover: #333B46;
+  --accent-press: #272E37;
+  --accent-soft: rgba(69, 78, 91, 0.10);
+  --accent-soft-2: rgba(69, 78, 91, 0.18);
+  --on-accent: #FFFFFF;
+  --accent-grad: linear-gradient(180deg, #5B6673 0%, #454E5B 52%, #39414D 100%);
+  --accent-grad-hover: linear-gradient(180deg, #4E5866 0%, #3A424E 52%, #2F3641 100%);
+  --accent-grad-press: linear-gradient(180deg, #3A424E 0%, #2C333D 100%);
+  --accent-sheen: rgba(255, 255, 255, 0.30);
+
+  --success: #16A34A;
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --danger: #DC2626;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+  --warning: #4A6785;
+  --warning-soft: rgba(74, 103, 133, 0.10);
+  --info: #2563EB;
+  --info-soft: rgba(37, 99, 235, 0.10);
+
+  --rank-c: #6B7280;
+  --rank-b: #2563EB;
+  --rank-a: #9333EA;
+  --rank-s: #4F5F73;
+  --rank-elite: #8A6508;
+
+  --badge-bronze: #7E6A5A;
+  --badge-silver: #8E8E93;
+  --badge-gold: #B8860B;
+  --badge-diamond: #0284C7;
+
+  --heat-0: #E8E8EC;
+  --heat-1: #D5DAE2;
+  --heat-2: #AEB6C2;
+  --heat-3: #79828F;
+  --heat-4: #454E5B;
+
+  --shadow-sm: 0 1px 2px rgba(17, 17, 20, 0.06);
+  --shadow-md: 0 10px 24px -16px rgba(17, 17, 20, 0.28), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --shadow-lg: 0 28px 60px -30px rgba(17, 17, 20, 0.30), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --shadow-accent: 0 10px 26px -16px rgba(69, 78, 91, 0.38);
+}
+
+/* rank colour helpers, used by chips and badges */
+.rank-c { --rank-color: var(--rank-c); }
+.rank-b { --rank-color: var(--rank-b); }
+.rank-a { --rank-color: var(--rank-a); }
+.rank-s { --rank-color: var(--rank-s); }
+.rank-elite { --rank-color: var(--rank-elite); }
+
+/* ==========================================================================
+   Type scale, elevation scale and the scoreboard numeral face
+   ========================================================================== */
+:root {
+  --text-display: clamp(34px, 4.6vw, 52px);
+  --text-hero: clamp(25px, 2.8vw, 33px);
+  --text-stat: clamp(24px, 2.2vw, 30px);
+
+  /* numerals: monospace, tabular, so every column lines up like a scoreboard */
+  --font-num: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --tracking-num: -0.03em;
+
+  /* elevation scale */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --elev-2: 0 6px 16px -10px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --elev-3: 0 18px 40px -22px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --elev-4: 0 34px 70px -34px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --hairline: linear-gradient(180deg, color-mix(in srgb, var(--text) 13%, transparent), transparent 38%);
+}
+[data-theme="light"] {
+  --elev-1: 0 1px 2px rgba(17, 17, 20, 0.06), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --elev-2: 0 6px 16px -10px rgba(17, 17, 20, 0.22), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --elev-3: 0 18px 40px -24px rgba(17, 17, 20, 0.26), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --elev-4: 0 34px 70px -36px rgba(17, 17, 20, 0.30), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --hairline: linear-gradient(180deg, rgba(17, 17, 20, 0.10), transparent 40%);
+}
